@@ -5,10 +5,12 @@
 никогда не становится частью SQL-команды.
 """
 
+import os
 import sqlite3
 from pathlib import Path
 
-DB_PATH = Path(__file__).resolve().parent.parent / "data" / "kopilka.db"
+DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "data" / "kopilka.db"
+DB_PATH = Path(os.environ.get("KOPILKA_DB_PATH", DEFAULT_DB_PATH))
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -69,7 +71,7 @@ CREATE TABLE IF NOT EXISTS feedback (
 
 def connect():
     """Открывает соединение. Строки результата можно читать по именам столбцов."""
-    DB_PATH.parent.mkdir(exist_ok=True)
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(DB_PATH, check_same_thread=False)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")  # SQLite проверяет связи только с этим флагом
