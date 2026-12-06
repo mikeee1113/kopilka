@@ -15,6 +15,8 @@
   --green: #1f5f3f;        /* ссылки и кнопки */
   --green-dark: #164a31;   /* ссылки и кнопки при наведении */
   --gold: #a67f00;         /* рамка фокуса */
+  --danger: #b3261e;       /* ошибки в формах */
+  --highlight: #fff4c7;    /* только что добавленная или изменённая строка */
   --radius: 10px;          /* скругление углов */
   --page-width: 1040px;    /* наибольшая ширина содержимого */
   --font: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -72,6 +74,11 @@ img {
   display: block;
   max-width: 100%;
   height: auto;
+}
+
+/* Атрибут hidden прячет элемент, даже если в стилях ему задан display */
+[hidden] {
+  display: none !important;
 }
 
 /* Видимая рамка у элемента, на который перешли клавишей Tab */
@@ -174,13 +181,6 @@ img {
   border-color: var(--green-dark);
 }
 
-.button:disabled {
-  color: var(--muted);
-  background: var(--paper);
-  border-color: var(--line);
-  cursor: default;
-}
-
 .button-secondary {
   color: var(--green);
   background: transparent;
@@ -198,10 +198,6 @@ img {
 }
 
 /* ---------- Формы ---------- */
-.form-note {
-  color: var(--muted);
-}
-
 .field {
   display: grid;
   gap: 0.3rem;
@@ -241,16 +237,11 @@ textarea {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 0.75rem 1rem;
-  align-items: end;
+  align-items: start;
   padding: 1rem;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-}
-
-.filters .form-note {
-  grid-column: 1 / -1;
-  margin: 0;
 }
 
 .filters .field {
@@ -518,6 +509,213 @@ meter {
 
 .not-found .actions {
   justify-content: center;
+}
+
+/* ---------- Поведение форм: ошибки, подсказки, итог ---------- */
+.field-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border: 2px solid var(--danger);
+}
+
+.field-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.char-counter {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Сумма и валюта в одной строке */
+.amount-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.5rem;
+  gap: 0 1rem;
+}
+
+.amount-row .field {
+  margin-bottom: 0;
+}
+
+.form-status {
+  margin: 1rem 0 0;
+  font-weight: 600;
+}
+
+.form-status:empty {
+  display: none;
+}
+
+.form-status.is-error {
+  color: var(--danger);
+}
+
+.form-status.is-success {
+  color: var(--green);
+}
+
+.result-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+
+.result-list div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px dotted var(--line);
+}
+
+.result-list dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Фильтр списка расходов ---------- */
+/* Кнопки на уровне полей: отступ сверху равен высоте подписи над полем */
+.filter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: calc(1.55em + 0.3rem);
+}
+
+.filter-result {
+  color: var(--muted);
+}
+
+.empty-state {
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px dashed var(--input-border);
+  border-radius: var(--radius);
+}
+
+/* ---------- Новая запись и изменённая строка итога ---------- */
+.is-new,
+.is-updated {
+  background: var(--highlight);
+  border-radius: 6px;
+  box-shadow: 0 0 0 0.4rem var(--highlight);
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 0.3rem;
+  padding: 0 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  vertical-align: 0.1em;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+}
+
+.side-column {
+  display: grid;
+  gap: 1.5rem;
+}
+
+/* ---------- Карточка курсов ЦБ ---------- */
+.rates-card {
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.rates-status {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+}
+
+.rates-status.is-error {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* Крутящийся значок, пока идёт загрузка */
+.rates-status.is-loading::before {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.5em;
+  vertical-align: -0.15em;
+  content: "";
+  border: 2px solid var(--line);
+  border-top-color: var(--green);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rates-status.is-loading::before {
+    animation: none;
+  }
+}
+
+.rates-table {
+  width: 100%;
+  margin-bottom: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+}
+
+.rates-table th,
+.rates-table td {
+  padding: 0.35rem 0.5rem;
+  text-align: right;
+  border-bottom: 1px dotted var(--line);
+}
+
+.rates-table th:first-child {
+  text-align: left;
+}
+
+.rates-table thead th {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.rates-table abbr {
+  text-decoration: none;
+}
+
+.rate-up,
+.rate-down {
+  white-space: nowrap;
+}
+
+.rates-card .button {
+  margin-bottom: 0.75rem;
+}
+
+.rates-source {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 
 /* ---------- Адаптив: планшет ---------- */

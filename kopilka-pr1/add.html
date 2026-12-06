@@ -6,6 +6,9 @@
   <title>Добавить запись — Копилка</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <script src="js/common.js" defer></script>
+  <script src="js/rates.js" defer></script>
+  <script src="js/add-record.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -25,177 +28,216 @@
 
   <main class="page">
     <h1>Новая запись</h1>
-    <p class="lead">Заполните форму: сумма, категория и дата обязательны. Ниже — последние записи и итог за месяц.</p>
+    <p class="lead">Заполните форму: сумма, категория и дата обязательны. Трату в другой валюте сайт пересчитает в рубли по курсу ЦБ.</p>
 
     <div class="two-columns">
-      <form class="card-form" action="add.html" method="post" aria-labelledby="form-title" aria-describedby="add-note">
+      <form class="card-form" id="add-form" action="add.html" method="post" aria-labelledby="form-title">
         <h2 id="form-title">Что вы потратили</h2>
-        <p class="form-note" id="add-note">Сохранение записи появится в практической работе № 3.</p>
-        <div class="field">
-          <label for="amount">Сумма, ₽</label>
-          <input id="amount" name="amount" type="number" min="1" step="1" placeholder="Например, 350" required>
+        <div class="field amount-group">
+          <div class="amount-row">
+            <div class="field">
+              <label for="amount">Сумма</label>
+              <input id="amount" name="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="Например, 350" required aria-describedby="amount-error amount-hint">
+            </div>
+            <div class="field">
+              <label for="currency">Валюта</label>
+              <select id="currency" name="currency" aria-describedby="currency-error">
+                <option value="RUB">RUB</option>
+              </select>
+            </div>
+          </div>
+          <p class="field-error" id="amount-error" hidden></p>
+          <p class="field-error" id="currency-error" hidden></p>
+          <p class="field-hint" id="amount-hint" hidden></p>
         </div>
         <div class="field">
           <label for="category">Категория</label>
-          <select id="category" name="category" required>
+          <select id="category" name="category" required aria-describedby="category-error">
             <option value="">Выберите категорию</option>
-            <option value="groceries">Продукты</option>
-            <option value="cafe">Кафе и рестораны</option>
-            <option value="transport">Транспорт</option>
-            <option value="housing">Жильё и ЖКУ</option>
-            <option value="connection">Связь и интернет</option>
-            <option value="health">Здоровье</option>
-            <option value="clothes">Одежда и обувь</option>
-            <option value="entertainment">Развлечения</option>
-            <option value="education">Образование</option>
-            <option value="sport">Спорт</option>
-            <option value="gifts">Подарки</option>
-            <option value="home">Дом и быт</option>
+            <option value="groceries" data-alt="Иконка категории «Продукты»: корзина с покупками">Продукты</option>
+            <option value="cafe" data-alt="Иконка категории «Кафе и рестораны»: чашка кофе">Кафе и рестораны</option>
+            <option value="transport" data-alt="Иконка категории «Транспорт»: автобус">Транспорт</option>
+            <option value="housing" data-alt="Иконка категории «Жильё и ЖКУ»: дом">Жильё и ЖКУ</option>
+            <option value="connection" data-alt="Иконка категории «Связь и интернет»: значок Wi-Fi">Связь и интернет</option>
+            <option value="health" data-alt="Иконка категории «Здоровье»: сердце">Здоровье</option>
+            <option value="clothes" data-alt="Иконка категории «Одежда и обувь»: футболка">Одежда и обувь</option>
+            <option value="entertainment" data-alt="Иконка категории «Развлечения»: билет">Развлечения</option>
+            <option value="education" data-alt="Иконка категории «Образование»: раскрытая книга">Образование</option>
+            <option value="sport" data-alt="Иконка категории «Спорт»: гантель">Спорт</option>
+            <option value="gifts" data-alt="Иконка категории «Подарки»: коробка с бантом">Подарки</option>
+            <option value="home" data-alt="Иконка категории «Дом и быт»: лампочка">Дом и быт</option>
           </select>
+          <p class="field-error" id="category-error" hidden></p>
         </div>
         <div class="field">
           <label for="date">Дата</label>
-          <input id="date" name="date" type="date" value="2026-09-18" required>
+          <input id="date" name="date" type="date" value="2026-09-18" min="2020-01-01" required aria-describedby="date-error">
+          <p class="field-error" id="date-error" hidden></p>
         </div>
         <div class="field">
           <label for="title">Название</label>
-          <input id="title" name="title" type="text" maxlength="80" placeholder="Например, обед в столовой">
+          <input id="title" name="title" type="text" maxlength="80" placeholder="Например, обед в столовой" aria-describedby="title-error">
+          <p class="field-error" id="title-error" hidden></p>
         </div>
         <div class="field">
           <label for="note">Комментарий</label>
-          <textarea id="note" name="note" rows="3" placeholder="Где, с кем, зачем"></textarea>
+          <textarea id="note" name="note" rows="3" maxlength="200" placeholder="Где, с кем, зачем" aria-describedby="note-error note-counter"></textarea>
+          <p class="field-error" id="note-error" hidden></p>
+          <p class="char-counter" id="note-counter">0 / 200</p>
         </div>
-        <button class="button" type="submit" disabled>Сохранить запись</button>
+        <button class="button" type="submit">Сохранить запись</button>
+        <p class="form-status" id="add-status" role="status"></p>
       </form>
 
-      <section aria-labelledby="recent-title">
-        <h2 id="recent-title">Последние записи</h2>
-        <ul class="expense-list">
-          <li class="expense">
-            <img src="img/categories/cafe.svg" alt="Иконка категории «Кафе и рестораны»: чашка кофе" width="40" height="40">
-            <div class="expense-body">
-              <span class="expense-title">Обед в столовой</span>
-              <span class="expense-meta">
-                <time datetime="2026-09-18">18 сентября</time>,
-                <a href="category-cafe.html">Кафе и рестораны</a>
-              </span>
-            </div>
-            <span class="amount">340 ₽</span>
-          </li>
-          <li class="expense">
-            <img src="img/categories/education.svg" alt="Иконка категории «Образование»: раскрытая книга" width="40" height="40">
-            <div class="expense-body">
-              <span class="expense-title">Онлайн-курс по CSS</span>
-              <span class="expense-meta">
-                <time datetime="2026-09-17">17 сентября</time>,
-                <a href="category-education.html">Образование</a>
-              </span>
-            </div>
-            <span class="amount">1 990 ₽</span>
-          </li>
-          <li class="expense">
-            <img src="img/categories/home.svg" alt="Иконка категории «Дом и быт»: лампочка" width="40" height="40">
-            <div class="expense-body">
-              <span class="expense-title">Средства для уборки</span>
-              <span class="expense-meta">
-                <time datetime="2026-09-16">16 сентября</time>,
-                <a href="category-home.html">Дом и быт</a>
-              </span>
-            </div>
-            <span class="amount">560 ₽</span>
-          </li>
-          <li class="expense">
-            <img src="img/categories/groceries.svg" alt="Иконка категории «Продукты»: корзина с покупками" width="40" height="40">
-            <div class="expense-body">
-              <span class="expense-title">Продукты на неделю</span>
-              <span class="expense-meta">
-                <time datetime="2026-09-16">16 сентября</time>,
-                <a href="category-groceries.html">Продукты</a>
-              </span>
-            </div>
-            <span class="amount">3 120 ₽</span>
-          </li>
-          <li class="expense">
-            <img src="img/categories/health.svg" alt="Иконка категории «Здоровье»: сердце" width="40" height="40">
-            <div class="expense-body">
-              <span class="expense-title">Приём у стоматолога</span>
-              <span class="expense-meta">
-                <time datetime="2026-09-15">15 сентября</time>,
-                <a href="category-health.html">Здоровье</a>
-              </span>
-            </div>
-            <span class="amount">2 200 ₽</span>
-          </li>
-        </ul>
-        <p><a href="expenses.html">Все записи за месяц</a></p>
-      </section>
+      <div class="side-column">
+        <section class="rates-card" id="rates" aria-labelledby="rates-title">
+          <h2 id="rates-title">Курсы ЦБ РФ</h2>
+          <p class="rates-status" id="rates-status" role="status">Курсы загружаются с сайта ЦБ, когда в браузере включён JavaScript.</p>
+          <div id="rates-content"></div>
+          <button class="button button-secondary" id="rates-retry" type="button" hidden>Повторить попытку</button>
+          <p class="rates-source">Источник: <a href="https://www.cbr-xml-daily.ru/">курсы ЦБ РФ в JSON</a> (cbr-xml-daily.ru)</p>
+        </section>
+
+        <section aria-labelledby="recent-title">
+          <h2 id="recent-title">Последние записи</h2>
+          <ul class="expense-list" id="recent-list">
+            <li class="expense" data-category="cafe" data-date="2026-09-18" data-amount="340">
+              <img src="img/categories/cafe.svg" alt="Иконка категории «Кафе и рестораны»: чашка кофе" width="40" height="40">
+              <div class="expense-body">
+                <span class="expense-title">Обед в столовой</span>
+                <span class="expense-meta">
+                  <time datetime="2026-09-18">18 сентября</time>,
+                  <a href="category-cafe.html">Кафе и рестораны</a>
+                </span>
+              </div>
+              <span class="amount">340 ₽</span>
+            </li>
+            <li class="expense" data-category="education" data-date="2026-09-17" data-amount="1990">
+              <img src="img/categories/education.svg" alt="Иконка категории «Образование»: раскрытая книга" width="40" height="40">
+              <div class="expense-body">
+                <span class="expense-title">Онлайн-курс по CSS</span>
+                <span class="expense-meta">
+                  <time datetime="2026-09-17">17 сентября</time>,
+                  <a href="category-education.html">Образование</a>
+                </span>
+              </div>
+              <span class="amount">1 990 ₽</span>
+            </li>
+            <li class="expense" data-category="home" data-date="2026-09-16" data-amount="560">
+              <img src="img/categories/home.svg" alt="Иконка категории «Дом и быт»: лампочка" width="40" height="40">
+              <div class="expense-body">
+                <span class="expense-title">Средства для уборки</span>
+                <span class="expense-meta">
+                  <time datetime="2026-09-16">16 сентября</time>,
+                  <a href="category-home.html">Дом и быт</a>
+                </span>
+              </div>
+              <span class="amount">560 ₽</span>
+            </li>
+            <li class="expense" data-category="groceries" data-date="2026-09-16" data-amount="3120">
+              <img src="img/categories/groceries.svg" alt="Иконка категории «Продукты»: корзина с покупками" width="40" height="40">
+              <div class="expense-body">
+                <span class="expense-title">Продукты на неделю</span>
+                <span class="expense-meta">
+                  <time datetime="2026-09-16">16 сентября</time>,
+                  <a href="category-groceries.html">Продукты</a>
+                </span>
+              </div>
+              <span class="amount">3 120 ₽</span>
+            </li>
+            <li class="expense" data-category="health" data-date="2026-09-15" data-amount="2200">
+              <img src="img/categories/health.svg" alt="Иконка категории «Здоровье»: сердце" width="40" height="40">
+              <div class="expense-body">
+                <span class="expense-title">Приём у стоматолога</span>
+                <span class="expense-meta">
+                  <time datetime="2026-09-15">15 сентября</time>,
+                  <a href="category-health.html">Здоровье</a>
+                </span>
+              </div>
+              <span class="amount">2 200 ₽</span>
+            </li>
+          </ul>
+          <p><a href="expenses.html">Все записи за месяц</a></p>
+        </section>
+      </div>
     </div>
 
-    <section aria-labelledby="period-title">
-      <h2 id="period-title">Итог за сентябрь: 46 960 ₽</h2>
-      <ul class="summary-list">
-        <li>
+    <section aria-labelledby="period-title" id="summary" data-period="2026-09">
+      <h2 id="period-title">Итог за сентябрь: <span id="period-total" data-total="46960">46 960 ₽</span></h2>
+      <ul class="summary-list" id="summary-list">
+        <li data-category="groceries" data-spent="10120">
           <a href="category-groceries.html">Продукты</a>
           <meter value="10120" min="0" max="15000" low="7500" high="12000" optimum="0" title="10 120 ₽ из 15 000 ₽">10 120 ₽ из 15 000 ₽</meter>
           <span class="amount">10 120 ₽</span>
         </li>
-        <li>
+        <li data-category="housing" data-spent="9870">
           <a href="category-housing.html">Жильё и ЖКУ</a>
           <meter value="9870" min="0" max="12000" low="6000" high="9600" optimum="0" title="9 870 ₽ из 12 000 ₽">9 870 ₽ из 12 000 ₽</meter>
           <span class="amount">9 870 ₽</span>
         </li>
-        <li>
+        <li data-category="clothes" data-spent="4590">
           <a href="category-clothes.html">Одежда и обувь</a>
           <meter value="4590" min="0" max="5000" low="2500" high="4000" optimum="0" title="4 590 ₽ из 5 000 ₽">4 590 ₽ из 5 000 ₽</meter>
           <span class="amount">4 590 ₽</span>
         </li>
-        <li>
+        <li data-category="education" data-spent="3440">
           <a href="category-education.html">Образование</a>
           <meter value="3440" min="0" max="5000" low="2500" high="4000" optimum="0" title="3 440 ₽ из 5 000 ₽">3 440 ₽ из 5 000 ₽</meter>
           <span class="amount">3 440 ₽</span>
         </li>
-        <li>
+        <li data-category="transport" data-spent="3380">
           <a href="category-transport.html">Транспорт</a>
           <meter value="3380" min="0" max="4000" low="2000" high="3200" optimum="0" title="3 380 ₽ из 4 000 ₽">3 380 ₽ из 4 000 ₽</meter>
           <span class="amount">3 380 ₽</span>
         </li>
-        <li>
+        <li data-category="health" data-spent="3090">
           <a href="category-health.html">Здоровье</a>
           <meter value="3000" min="0" max="3000" low="1500" high="2400" optimum="0" title="3 090 ₽ из 3 000 ₽">3 090 ₽ из 3 000 ₽</meter>
           <span class="amount">3 090 ₽</span>
         </li>
-        <li>
+        <li data-category="entertainment" data-spent="2700">
           <a href="category-entertainment.html">Развлечения</a>
           <meter value="2700" min="0" max="4000" low="2000" high="3200" optimum="0" title="2 700 ₽ из 4 000 ₽">2 700 ₽ из 4 000 ₽</meter>
           <span class="amount">2 700 ₽</span>
         </li>
-        <li>
+        <li data-category="gifts" data-spent="2500">
           <a href="category-gifts.html">Подарки</a>
           <meter value="2500" min="0" max="3000" low="1500" high="2400" optimum="0" title="2 500 ₽ из 3 000 ₽">2 500 ₽ из 3 000 ₽</meter>
           <span class="amount">2 500 ₽</span>
         </li>
-        <li>
+        <li data-category="sport" data-spent="2400">
           <a href="category-sport.html">Спорт</a>
           <meter value="2400" min="0" max="3000" low="1500" high="2400" optimum="0" title="2 400 ₽ из 3 000 ₽">2 400 ₽ из 3 000 ₽</meter>
           <span class="amount">2 400 ₽</span>
         </li>
-        <li>
+        <li data-category="cafe" data-spent="2320">
           <a href="category-cafe.html">Кафе и рестораны</a>
           <meter value="2320" min="0" max="6000" low="3000" high="4800" optimum="0" title="2 320 ₽ из 6 000 ₽">2 320 ₽ из 6 000 ₽</meter>
           <span class="amount">2 320 ₽</span>
         </li>
-        <li>
+        <li data-category="connection" data-spent="1350">
           <a href="category-connection.html">Связь и интернет</a>
           <meter value="1350" min="0" max="1500" low="750" high="1200" optimum="0" title="1 350 ₽ из 1 500 ₽">1 350 ₽ из 1 500 ₽</meter>
           <span class="amount">1 350 ₽</span>
         </li>
-        <li>
+        <li data-category="home" data-spent="1200">
           <a href="category-home.html">Дом и быт</a>
           <meter value="1200" min="0" max="4000" low="2000" high="3200" optimum="0" title="1 200 ₽ из 4 000 ₽">1 200 ₽ из 4 000 ₽</meter>
           <span class="amount">1 200 ₽</span>
         </li>
       </ul>
     </section>
+
+    <template id="expense-template">
+      <li class="expense is-new">
+        <img src="img/categories/groceries.svg" alt="" width="40" height="40">
+        <div class="expense-body">
+          <span class="expense-title"><span class="expense-name"></span> <span class="badge">новая</span></span>
+          <span class="expense-meta"><time datetime="2026-09-01"></time>, <a href="expenses.html">категория</a><span class="expense-note"></span></span>
+        </div>
+        <span class="amount"></span>
+      </li>
+    </template>
   </main>
 
   <footer class="site-footer">

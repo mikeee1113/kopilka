@@ -6,6 +6,8 @@
   <title>Расходы — Копилка</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <script src="js/common.js" defer></script>
+  <script src="js/expenses-filter.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -27,8 +29,7 @@
     <h1>Расходы за сентябрь</h1>
     <p class="lead">24 записи на сумму 46 960 ₽.</p>
 
-    <form class="filters" action="expenses.html" method="get" aria-label="Фильтр и сортировка" aria-describedby="filter-note">
-      <p class="form-note" id="filter-note">Фильтр и сортировка заработают в практической работе № 2.</p>
+    <form class="filters" id="filter-form" action="expenses.html" method="get" aria-label="Фильтр и сортировка">
       <div class="field">
         <label for="filter-category">Категория</label>
         <select id="filter-category" name="category">
@@ -49,11 +50,13 @@
       </div>
       <div class="field">
         <label for="filter-from">С даты</label>
-        <input id="filter-from" name="from" type="date" value="2026-09-01">
+        <input id="filter-from" name="from" type="date" value="2026-09-01" aria-describedby="filter-from-error">
+        <p class="field-error" id="filter-from-error" hidden></p>
       </div>
       <div class="field">
         <label for="filter-to">По дату</label>
-        <input id="filter-to" name="to" type="date" value="2026-09-30">
+        <input id="filter-to" name="to" type="date" value="2026-09-30" aria-describedby="filter-to-error">
+        <p class="field-error" id="filter-to-error" hidden></p>
       </div>
       <div class="field">
         <label for="filter-sort">Сортировка</label>
@@ -64,7 +67,10 @@
           <option value="amount-asc">По возрастанию суммы</option>
         </select>
       </div>
-      <button class="button" type="submit" disabled>Показать</button>
+      <div class="filter-buttons">
+        <button class="button" type="submit">Показать</button>
+        <button class="button button-secondary" type="reset">Сбросить</button>
+      </div>
     </form>
 
     <section aria-labelledby="categories-title">
@@ -147,8 +153,9 @@
 
     <section aria-labelledby="list-title">
       <h2 id="list-title">Все записи</h2>
-      <ul class="expense-list">
-        <li class="expense">
+      <p class="filter-result" id="filter-result" role="status">Показаны все 24 записи.</p>
+      <ul class="expense-list" id="expense-list">
+        <li class="expense" data-category="cafe" data-date="2026-09-18" data-amount="340">
           <img src="img/categories/cafe.svg" alt="Иконка категории «Кафе и рестораны»: чашка кофе" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Обед в столовой</span>
@@ -159,7 +166,7 @@
           </div>
           <span class="amount">340 ₽</span>
         </li>
-        <li class="expense">
+        <li class="expense" data-category="education" data-date="2026-09-17" data-amount="1990">
           <img src="img/categories/education.svg" alt="Иконка категории «Образование»: раскрытая книга" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Онлайн-курс по CSS</span>
@@ -170,7 +177,7 @@
           </div>
           <span class="amount">1 990 ₽</span>
         </li>
-        <li class="expense">
+        <li class="expense" data-category="home" data-date="2026-09-16" data-amount="560">
           <img src="img/categories/home.svg" alt="Иконка категории «Дом и быт»: лампочка" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Средства для уборки</span>
@@ -181,7 +188,7 @@
           </div>
           <span class="amount">560 ₽</span>
         </li>
-        <li class="expense">
+        <li class="expense" data-category="groceries" data-date="2026-09-16" data-amount="3120">
           <img src="img/categories/groceries.svg" alt="Иконка категории «Продукты»: корзина с покупками" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Продукты на неделю</span>
@@ -192,7 +199,7 @@
           </div>
           <span class="amount">3 120 ₽</span>
         </li>
-        <li class="expense">
+        <li class="expense" data-category="health" data-date="2026-09-15" data-amount="2200">
           <img src="img/categories/health.svg" alt="Иконка категории «Здоровье»: сердце" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Приём у стоматолога</span>
@@ -203,7 +210,7 @@
           </div>
           <span class="amount">2 200 ₽</span>
         </li>
-        <li class="expense">
+        <li class="expense" data-category="transport" data-date="2026-09-14" data-amount="480">
           <img src="img/categories/transport.svg" alt="Иконка категории «Транспорт»: автобус" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Такси до вокзала</span>
@@ -214,7 +221,7 @@
           </div>
           <span class="amount">480 ₽</span>
         </li>
-        <li class="expense">
+        <li class="expense" data-category="entertainment" data-date="2026-09-13" data-amount="1800">
           <img src="img/categories/entertainment.svg" alt="Иконка категории «Развлечения»: билет" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Настольная игра</span>
@@ -225,7 +232,7 @@
           </div>
           <span class="amount">1 800 ₽</span>
         </li>
-        <li class="expense">
+        <li class="expense" data-category="cafe" data-date="2026-09-12" data-amount="1450">
           <img src="img/categories/cafe.svg" alt="Иконка категории «Кафе и рестораны»: чашка кофе" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Ужин в кафе</span>
@@ -236,7 +243,7 @@
           </div>
           <span class="amount">1 450 ₽</span>
         </li>
-        <li class="expense">
+        <li class="expense" data-category="gifts" data-date="2026-09-12" data-amount="2500">
           <img src="img/categories/gifts.svg" alt="Иконка категории «Подарки»: коробка с бантом" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Подарок маме</span>
@@ -248,7 +255,7 @@
           </div>
           <span class="amount">2 500 ₽</span>
         </li>
-        <li class="expense">
+        <li class="expense" data-category="connection" data-date="2026-09-11" data-amount="700">
           <img src="img/categories/connection.svg" alt="Иконка категории «Связь и интернет»: значок Wi-Fi" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Домашний интернет</span>
@@ -259,7 +266,7 @@
           </div>
           <span class="amount">700 ₽</span>
         </li>
-        <li class="expense">
+        <li class="expense" data-category="clothes" data-date="2026-09-10" data-amount="4590">
           <img src="img/categories/clothes.svg" alt="Иконка категории «Одежда и обувь»: футболка" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Кроссовки</span>
@@ -271,7 +278,7 @@
           </div>
           <span class="amount">4 590 ₽</span>
         </li>
-        <li class="expense">
+        <li class="expense" data-category="cafe" data-date="2026-09-10" data-amount="210">
           <img src="img/categories/cafe.svg" alt="Иконка категории «Кафе и рестораны»: чашка кофе" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Кофе с собой</span>
@@ -282,7 +289,7 @@
           </div>
           <span class="amount">210 ₽</span>
         </li>
-        <li class="expense">
+        <li class="expense" data-category="groceries" data-date="2026-09-09" data-amount="2980">
           <img src="img/categories/groceries.svg" alt="Иконка категории «Продукты»: корзина с покупками" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Продукты на неделю</span>
@@ -293,7 +300,7 @@
           </div>
           <span class="amount">2 980 ₽</span>
         </li>
-        <li class="expense">
+        <li class="expense" data-category="health" data-date="2026-09-08" data-amount="890">
           <img src="img/categories/health.svg" alt="Иконка категории «Здоровье»: сердце" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Витамины</span>
@@ -305,7 +312,7 @@
           </div>
           <span class="amount">890 ₽</span>
         </li>
-        <li class="expense">
+        <li class="expense" data-category="home" data-date="2026-09-07" data-amount="640">
           <img src="img/categories/home.svg" alt="Иконка категории «Дом и быт»: лампочка" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Лампочки и удлинитель</span>
@@ -317,7 +324,7 @@
           </div>
           <span class="amount">640 ₽</span>
         </li>
-        <li class="expense">
+        <li class="expense" data-category="groceries" data-date="2026-09-06" data-amount="780">
           <img src="img/categories/groceries.svg" alt="Иконка категории «Продукты»: корзина с покупками" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Фрукты и овощи с рынка</span>
@@ -328,7 +335,7 @@
           </div>
           <span class="amount">780 ₽</span>
         </li>
-        <li class="expense">
+        <li class="expense" data-category="entertainment" data-date="2026-09-06" data-amount="900">
           <img src="img/categories/entertainment.svg" alt="Иконка категории «Развлечения»: билет" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Кино с друзьями</span>
@@ -340,7 +347,7 @@
           </div>
           <span class="amount">900 ₽</span>
         </li>
-        <li class="expense">
+        <li class="expense" data-category="sport" data-date="2026-09-05" data-amount="2400">
           <img src="img/categories/sport.svg" alt="Иконка категории «Спорт»: гантель" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Абонемент в бассейн</span>
@@ -352,7 +359,7 @@
           </div>
           <span class="amount">2 400 ₽</span>
         </li>
-        <li class="expense">
+        <li class="expense" data-category="cafe" data-date="2026-09-04" data-amount="320">
           <img src="img/categories/cafe.svg" alt="Иконка категории «Кафе и рестораны»: чашка кофе" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Обед в столовой</span>
@@ -363,7 +370,7 @@
           </div>
           <span class="amount">320 ₽</span>
         </li>
-        <li class="expense">
+        <li class="expense" data-category="education" data-date="2026-09-03" data-amount="1450">
           <img src="img/categories/education.svg" alt="Иконка категории «Образование»: раскрытая книга" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Учебник по веб-разработке</span>
@@ -375,7 +382,7 @@
           </div>
           <span class="amount">1 450 ₽</span>
         </li>
-        <li class="expense">
+        <li class="expense" data-category="transport" data-date="2026-09-02" data-amount="2900">
           <img src="img/categories/transport.svg" alt="Иконка категории «Транспорт»: автобус" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Проездной на месяц</span>
@@ -387,7 +394,7 @@
           </div>
           <span class="amount">2 900 ₽</span>
         </li>
-        <li class="expense">
+        <li class="expense" data-category="groceries" data-date="2026-09-02" data-amount="3240">
           <img src="img/categories/groceries.svg" alt="Иконка категории «Продукты»: корзина с покупками" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Продукты на неделю</span>
@@ -399,7 +406,7 @@
           </div>
           <span class="amount">3 240 ₽</span>
         </li>
-        <li class="expense">
+        <li class="expense" data-category="connection" data-date="2026-09-01" data-amount="650">
           <img src="img/categories/connection.svg" alt="Иконка категории «Связь и интернет»: значок Wi-Fi" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Мобильная связь</span>
@@ -411,7 +418,7 @@
           </div>
           <span class="amount">650 ₽</span>
         </li>
-        <li class="expense">
+        <li class="expense" data-category="housing" data-date="2026-09-01" data-amount="9870">
           <img src="img/categories/housing.svg" alt="Иконка категории «Жильё и ЖКУ»: дом" width="40" height="40">
           <div class="expense-body">
             <span class="expense-title">Квартплата за август</span>
@@ -424,7 +431,8 @@
           <span class="amount">9 870 ₽</span>
         </li>
       </ul>
-      <p class="total-line">Итого за месяц <span class="amount">46 960 ₽</span></p>
+      <p class="empty-state" id="empty-state" hidden>Под условия фильтра не подошла ни одна запись. Выберите другую категорию или расширьте период.</p>
+      <p class="total-line"><span id="total-label">Итого за месяц</span> <span class="amount" id="total-amount">46 960 ₽</span></p>
     </section>
   </main>
 

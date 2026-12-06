@@ -6,6 +6,8 @@
   <title>Контакты — Копилка</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <script src="js/common.js" defer></script>
+  <script src="js/feedback.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -44,16 +46,17 @@
         <p class="slogan">Записывайте траты сразу — потом их уже не вспомнить.</p>
       </section>
 
-      <form class="card-form" action="contacts.html" method="post" aria-labelledby="feedback-title" aria-describedby="feedback-note">
+      <form class="card-form" id="feedback-form" action="contacts.html" method="post" aria-labelledby="feedback-title">
         <h2 id="feedback-title">Написать нам</h2>
-        <p class="form-note" id="feedback-note">Форма обратной связи заработает в практической работе № 2.</p>
         <div class="field">
           <label for="name">Ваше имя</label>
-          <input id="name" name="name" type="text" maxlength="60" autocomplete="name" required>
+          <input id="name" name="name" type="text" maxlength="60" autocomplete="name" required aria-describedby="name-error">
+          <p class="field-error" id="name-error" hidden></p>
         </div>
         <div class="field">
           <label for="email">Электронная почта</label>
-          <input id="email" name="email" type="email" placeholder="name@example.com" autocomplete="email" required>
+          <input id="email" name="email" type="email" placeholder="name@example.com" autocomplete="email" required aria-describedby="email-error">
+          <p class="field-error" id="email-error" hidden></p>
         </div>
         <div class="field">
           <label for="topic">Тема</label>
@@ -65,10 +68,25 @@
         </div>
         <div class="field">
           <label for="message">Сообщение</label>
-          <textarea id="message" name="message" rows="5" required></textarea>
+          <textarea id="message" name="message" rows="5" maxlength="1000" required aria-describedby="message-error message-counter"></textarea>
+          <p class="field-error" id="message-error" hidden></p>
+          <p class="char-counter" id="message-counter">0 / 1000</p>
         </div>
-        <button class="button" type="submit" disabled>Отправить</button>
+        <button class="button" type="submit">Отправить</button>
+        <p class="form-status" id="feedback-status" role="status"></p>
       </form>
+
+      <div class="card-form form-result" id="feedback-result" tabindex="-1" hidden>
+        <h2>Сообщение заполнено верно</h2>
+        <p>Спасибо, <span id="result-name"></span>! Проверка прошла без ошибок:</p>
+        <dl class="result-list">
+          <div><dt>Почта для ответа</dt><dd id="result-email"></dd></div>
+          <div><dt>Тема</dt><dd id="result-topic"></dd></div>
+          <div><dt>Длина сообщения</dt><dd id="result-length"></dd></div>
+        </dl>
+        <p>Отправка писем заработает, когда у сайта появится сервер. Пока можно написать напрямую на <a href="mailto:kopilka@example.com">kopilka@example.com</a>.</p>
+        <button class="button button-secondary" id="feedback-again" type="button">Написать ещё одно сообщение</button>
+      </div>
     </div>
   </main>
 
